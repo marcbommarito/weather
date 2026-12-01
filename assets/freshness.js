@@ -28,7 +28,10 @@ const WeatherFreshness = (() => {
     const rows = data.stations || [];
     const issues = [];
     if (invalid) issues.push('The snapshot timestamp is invalid or in the future.');
-    if (delayed) issues.push('Two or more expected update intervals have passed.');
+    if (delayed) {
+      const ageMinutes = Math.floor((now - generated) / 60000);
+      issues.push(`The last weather update was ${ageMinutes} minutes ago (expected about every ${cadence} minutes). Automatic publishing is delayed; refreshing this page cannot generate a new observation snapshot.`);
+    }
     if (refreshFailed) issues.push('The latest refresh could not be checked.');
     if (data.sample) issues.push('This snapshot contains sample data.');
     if (!Number.isFinite(data.summary?.aqi?.value) || data.errors?.some(e => /^EPA AirNow:/i.test(e))) {
