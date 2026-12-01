@@ -1,0 +1,7 @@
+name = "musd-weather-watchdog"
+main = "weather-watchdog.js"
+compatibility_date = "2026-11-01"
+workers_dev = false
+
+[triggers]
+crons = ["4,19,34,49 * * * *"]
