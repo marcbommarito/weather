@@ -29,7 +29,7 @@
     <h1>MUSD Weather and Campus Map</h1>
     <a href="index.html">Back to dashboard</a>
   </header>
-  <p class="map-note">Weather stations, the District Administrative Center, and all configured MUSD school campuses are displayed on the same interactive map. Hover over a school icon to see its name.</p>
+  <p class="map-note">Official stations, live nearby CWOP/APRS volunteer instruments (when reporting), the District Administrative Center, and all configured MUSD schools are mapped. Neighborhood points shown when no CWOP stations report are geographic references only. Unofficial data: <a href="https://wxalerts.org/" target="_blank" rel="noopener noreferrer">WxAlerts (wxalerts.org)</a>; not used in operational decisions.</p>
   <div id="stationMap" aria-label="Full interactive map of Menifee-area weather stations and MUSD schools"></div>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
@@ -101,11 +101,22 @@
         });
         primaryTiles.addTo(map);
 
-        const observations = new Map((data.stations || []).map((station) => [String(station.id), station]));
+        const observations = new Map(
+          [...(data.stations || []), ...(data.unofficial_stations || [])]
+            .map((station) => [String(station.id), station])
+        );
         const locations = [
           ...(config.stations?.nws || []).map((station) => ({ ...station, color: '#1f5f9b', group: 'NWS / aviation', official: true })),
           ...(config.stations?.cimis || []).map((station) => ({ ...station, color: '#2f7d32', group: 'California DWR CIMIS', official: true })),
-          ...(config.stations?.referencePersonal || []).map((station) => ({ ...station, color: '#e8791a', group: 'Personal reference', official: false }))
+          ...((data.unofficial_stations || []).length
+            ? data.unofficial_stations.map((station) => ({
+                ...station, color: '#e8791a', group: 'CWOP/APRS (unofficial) · WxAlerts',
+                official: false, referenceOnly: false
+              }))
+            : (config.stations?.referencePersonal || []).map((station) => ({
+                ...station, color: '#9aa9b6', group: 'Neighborhood reference only',
+                official: false, referenceOnly: true
+              })))
         ].filter((station) => Number.isFinite(Number(station.lat)) && Number.isFinite(Number(station.lon)));
 
         const bounds = L.latLngBounds();
@@ -128,7 +139,7 @@
           const observation = observations.get(String(station.id));
           const detail = () => observation && WeatherFreshness.station(observation, config.thresholds).age != null
             ? `${observation.temperature_f != null ? Math.round(observation.temperature_f) + '°F' : 'Temperature unavailable'}<br>${WeatherFreshness.station(observation, config.thresholds).label} observation<br>${escapeHtml(formatDateTime(observation.observed_at, config.district.timezone))}`
-            : (station.official ? 'Configured source — no current observation' : 'Reference location only; not used in the official calculation');
+            : (station.official ? 'Configured source — no current observation' : 'Neighborhood reference only; no live CWOP data available');
 
           L.circleMarker([station.lat, station.lon], {
             radius: station.official ? 8 : 5,
@@ -182,7 +193,7 @@
         const legend = L.control({ position: 'bottomright' });
         legend.onAdd = () => {
           const div = L.DomUtil.create('div', 'legend');
-          div.innerHTML = '<strong>Locations</strong><br>🏛️ District office<br>🏫 MUSD school<br><span style="color:#1f5f9b">●</span> NWS / aviation<br><span style="color:#2f7d32">●</span> CIMIS<br><span style="color:#e8791a">●</span> Personal reference';
+          div.innerHTML = '<strong>Locations</strong><br>🏛️ District office<br>🏫 MUSD school<br><span style="color:#1f5f9b">●</span> NWS / aviation<br><span style="color:#2f7d32">●</span> CIMIS<br><span style="color:#e8791a">●</span> Live CWOP/APRS (unofficial)<br><span style="color:#9aa9b6">●</span> Neighborhood reference only';
           return div;
         };
         legend.addTo(map);
