@@ -565,6 +565,12 @@ def add_unofficial_observations() -> None:
 
     path.write_text(json.dumps(data, indent=2), encoding="utf-8")
     print(f"CWOP/APRS supplemental instruments: {len(rows)} distinct stations; {len(candidates)} candidates")
+    for row in rows:
+        print(
+            f"CWOP/APRS selected: {row['id']} near {row['matched_neighborhood']} "
+            f"distance_mi={row['distance_miles']} age_min={row['age_minutes']:.0f} "
+            f"temp_f={row['temperature_f']} humidity={row['relative_humidity_pct']}"
+        )
 
 
 base.fetch_heat_risk = fetch_heat_risk_verified
