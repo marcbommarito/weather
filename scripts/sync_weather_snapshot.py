@@ -2,7 +2,7 @@
 """Promote a deployed weather snapshot to the tracked repository copy.
 
 Return 0 after writing the source file only when the incoming snapshot is
-strictly newer. Return 1 for an older or identical snapshot. Invalid input
+strictly newer. Return 3 for an older or identical snapshot. Invalid input
 raises an error and stops the workflow instead of silently replacing data.
 """
 
@@ -47,4 +47,4 @@ def sync(incoming, tracked):
 if __name__ == "__main__":
     if len(sys.argv) != 3:
         raise SystemExit("usage: sync_weather_snapshot.py INCOMING TRACKED")
-    sys.exit(0 if sync(Path(sys.argv[1]), Path(sys.argv[2])) else 1)
+    sys.exit(0 if sync(Path(sys.argv[1]), Path(sys.argv[2])) else 3)
