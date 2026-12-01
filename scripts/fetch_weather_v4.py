@@ -329,89 +329,180 @@ def fetch_heat_risk_verified() -> dict[str, Any] | None:
     }
 
 
-def fetch_pws_station(station: dict[str, Any], api_key: str) -> tuple[dict[str, Any] | None, str | None]:
-    """Fetch one Weather Company PWS current observation without exposing the key."""
-    station_id = str(station.get("id", "")).strip()
+def fetch_cwop_candidates(reference_stations: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], str | None]:
+    """Get CWOP/APRS reports in one public WxAlerts API call (no key required).
+
+    This is supplemental, volunteer-supplied data. It is never appended to
+    base.stations or used by the decision evaluation.
+    """
+    if not reference_stations:
+        return [], "No neighborhood reference locations are configured."
+
+    west = min(float(s["lon"]) for s in reference_stations) - 0.06
+    south = min(float(s["lat"]) for s in reference_stations) - 0.05
+    east = max(float(s["lon"]) for s in reference_stations) + 0.06
+    north = max(float(s["lat"]) for s in reference_stations) + 0.05
     params = urllib.parse.urlencode({
-        "stationId": station_id,
-        "format": "json",
-        "units": "e",
-        "numericPrecision": "decimal",
-        "apiKey": api_key,
+        "bbox": ",".join(f"{value:.5f}" for value in (west, south, east, north)),
+        "sources": "aprs",
+        "domain": "land",
+        "max_age_minutes": "90",
+        "limit": "500",
+        "detail": "full",
+        "units": "us",
     })
-    url = f"https://api.weather.com/v2/pws/observations/current?{params}"
-    request = urllib.request.Request(
-        url,
+    endpoint = "https://api.wxalerts.org/stations"
+    req = urllib.request.Request(
+        f"{endpoint}?{params}",
         headers={
-            "User-Agent": base.USER_AGENT,
             "Accept": "application/json",
+            "User-Agent": "MUSD-Weather-Dashboard/1.0 (public district weather display; menifeeusd.org)",
         },
     )
-
     try:
-        with urllib.request.urlopen(request, timeout=20) as response:
-            if response.status == 204:
-                return None, "No observation reported in the provider's current-observation window."
-            body = response.read().decode("utf-8", errors="replace")
+        with urllib.request.urlopen(req, timeout=20) as response:
+            payload = json.loads(response.read().decode("utf-8"))
     except urllib.error.HTTPError as exc:
-        if exc.code == 204:
-            return None, "No observation reported in the provider's current-observation window."
-        if exc.code in (401, 403):
-            return None, "The Weather Company PWS API key was rejected or is not authorized for this product."
-        if exc.code == 404:
-            return None, "Station not found by the PWS API."
-        return None, f"PWS API returned HTTP {exc.code}."
-    except (urllib.error.URLError, TimeoutError):
-        return None, "PWS API request timed out or was temporarily unavailable."
+        return [], f"WxAlerts CWOP station service returned HTTP {exc.code}."
+    except (urllib.error.URLError, TimeoutError, ValueError) as exc:
+        return [], f"WxAlerts CWOP station service is temporarily unavailable ({type(exc).__name__})."
 
+    if not isinstance(payload, dict) or not isinstance(payload.get("stations"), list):
+        return [], "WxAlerts did not return the expected station list."
+    if payload.get("units", {}).get("system") != "us":
+        return [], "WxAlerts returned unexpected measurement units; observations were not used."
+    if payload.get("truncated"):
+        print("CWOP/APRS discovery results were truncated; selected stations may be incomplete.")
+    return payload["stations"], None
+
+
+def _cwop_number(value: Any, minimum: float, maximum: float) -> float | None:
     try:
-        payload = json.loads(body)
-    except json.JSONDecodeError:
-        return None, "PWS API returned an unreadable response."
+        converted = float(value)
+        return converted if math.isfinite(converted) and minimum <= converted <= maximum else None
+    except (TypeError, ValueError):
+        return None
 
-    observations = payload.get("observations") if isinstance(payload, dict) else None
-    if not isinstance(observations, list) or not observations:
-        return None, "No current observation was returned."
 
-    observation = observations[0] if isinstance(observations[0], dict) else None
-    if not observation:
-        return None, "No usable current observation was returned."
+def _crowflies_miles(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
+    lat_a, lat_b = math.radians(lat1), math.radians(lat2)
+    dlat, dlon = lat_b - lat_a, math.radians(lon2 - lon1)
+    chord = math.sin(dlat / 2) ** 2 + math.cos(lat_a) * math.cos(lat_b) * math.sin(dlon / 2) ** 2
+    return 3958.7613 * 2 * math.asin(min(1, math.sqrt(chord)))
 
-    imperial = observation.get("imperial") if isinstance(observation.get("imperial"), dict) else {}
-    observed_at = observation.get("obsTimeUtc")
-    age = base.age_minutes(observed_at)
 
-    def number(value: Any) -> float | None:
-        try:
-            return float(value) if value not in (None, "") else None
-        except (TypeError, ValueError):
-            return None
+def select_cwop_stations(
+    candidates: list[dict[str, Any]],
+    reference_stations: list[dict[str, Any]],
+) -> tuple[list[dict[str, Any]], list[str]]:
+    """Match distinct nearby instruments to the original nine geographic areas.
 
-    return {
-        "id": station_id,
-        "name": station.get("name") or observation.get("neighborhood") or station_id,
-        "network": "Unofficial personal weather station",
-        "lat": number(observation.get("lat")) or number(station.get("lat")),
-        "lon": number(observation.get("lon")) or number(station.get("lon")),
-        "observed_at": observed_at,
-        "age_minutes": age,
-        "stale": age is None or age > 60,
-        "temperature_f": number(imperial.get("temp")),
-        "heat_index_f": number(imperial.get("heatIndex")),
-        "wind_chill_f": number(imperial.get("windChill")),
-        "dewpoint_f": number(imperial.get("dewpt")),
-        "relative_humidity_pct": number(observation.get("humidity")),
-        "wind_direction_deg": number(observation.get("winddir")),
-        "wind_speed_mph": number(imperial.get("windSpeed")),
-        "wind_gust_mph": number(imperial.get("windGust")),
-        "pressure_inhg": number(imperial.get("pressure")),
-        "precip_rate_in_per_hr": number(imperial.get("precipRate")),
-        "precip_total_in": number(imperial.get("precipTotal")),
-        "uv": number(observation.get("uv")),
-        "solar_radiation": number(observation.get("solarRadiation")),
-        "qc_status": observation.get("qcStatus"),
-        "source_url": f"https://www.wunderground.com/dashboard/pws/{urllib.parse.quote(station_id)}",
-    }, None
+    Never label an instrument as an original Weather Underground station.
+    Preserve its own CWOP/APRS identity and true coordinates.
+    """
+    valid: list[dict[str, Any]] = []
+    for item in candidates:
+        if not isinstance(item, dict) or item.get("source") != "aprs":
+            continue
+        station_id = str(item.get("station_id") or "")
+        if not station_id.startswith(("cwop:", "aprs:")):
+            continue
+        lat = _cwop_number(item.get("lat"), -90, 90)
+        lon = _cwop_number(item.get("lon"), -180, 180)
+        observation = item.get("observed_at")
+        age = base.age_minutes(observation)
+        if lat is None or lon is None or age is None or not -3 <= age <= 90:
+            continue
+        # The provider withholds inconsistent values; honor those exclusions.
+        withheld = set(item.get("withheld") or [])
+        temp = _cwop_number(item.get("temperature"), -60, 140) if "temperature" not in withheld else None
+        humidity = _cwop_number(item.get("relative_humidity"), 0, 100) if "relative_humidity" not in withheld else None
+        wind = _cwop_number(item.get("wind_speed"), 0, 170) if "wind_speed" not in withheld else None
+        precip = _cwop_number(item.get("precip_1h"), 0, 20) if "precip_1h" not in withheld else None
+        # Exclude stations with no currently useful neighborhood measurement.
+        if all(measurement is None for measurement in (temp, humidity, wind, precip)):
+            continue
+        valid.append({
+            "raw": item, "id": station_id, "lat": lat, "lon": lon,
+            "observed_at": observation, "age": max(0.0, age),
+            "temp": temp, "humidity": humidity, "wind": wind, "precip": precip,
+            "withheld": sorted(withheld),
+        })
+
+    # Prioritize coverage across the configured neighborhoods. A single
+    # instrument can only fill one row; don't falsely show nine independent
+    # observations if the API returns only two physical stations.
+    assignments: list[tuple[float, int, int, dict[str, Any]]] = []
+    for ref_index, reference in enumerate(reference_stations):
+        ref_lat, ref_lon = float(reference["lat"]), float(reference["lon"])
+        for candidate_index, candidate in enumerate(valid):
+            distance = _crowflies_miles(ref_lat, ref_lon, candidate["lat"], candidate["lon"])
+            if distance <= 6.0:
+                assignments.append((distance, ref_index, candidate_index, candidate))
+    assignments.sort(key=lambda pair: (pair[0], pair[3]["age"], pair[3]["id"]))
+
+    used_refs: set[int] = set()
+    used_ids: set[str] = set()
+    selected: list[tuple[int, dict[str, Any]]] = []
+    for distance, ref_index, _, station in assignments:
+        if ref_index in used_refs or station["id"] in used_ids:
+            continue
+        reference = reference_stations[ref_index]
+        raw = station["raw"]
+        lat, lon = station["lat"], station["lon"]
+        dewpoint = _cwop_number(raw.get("dewpoint"), -70, 130)
+        gust = _cwop_number(raw.get("wind_gust"), 0, 200)
+        direction = _cwop_number(raw.get("wind_direction"), 0, 360)
+        pressure = _cwop_number(raw.get("pressure_sea_level"), 24, 34)
+        if "dewpoint" in station["withheld"]:
+            dewpoint = None
+        if "wind_gust" in station["withheld"]:
+            gust = None
+        if "wind_direction" in station["withheld"]:
+            direction = None
+        if "pressure_sea_level" in station["withheld"]:
+            pressure = None
+        heat_index = (
+            base.heat_index_fahrenheit(station["temp"], station["humidity"])
+            if station["temp"] is not None and station["humidity"] is not None
+            else None
+        )
+
+        selected.append((ref_index, {
+            "id": station["id"],
+            "name": f"{station['id'].split(':', 1)[1]} · near {reference['name']}",
+            "network": "CWOP / APRS (unofficial)",
+            "provider": "WxAlerts",
+            "matched_neighborhood": reference["name"],
+            "distance_miles": round(distance, 2),
+            "lat": lat,
+            "lon": lon,
+            "observed_at": station["observed_at"],
+            "age_minutes": station["age"],
+            "stale": False,
+            "temperature_f": station["temp"],
+            "heat_index_f": heat_index,
+            "wind_chill_f": None,
+            "dewpoint_f": dewpoint,
+            "relative_humidity_pct": station["humidity"],
+            "wind_direction_deg": direction,
+            "wind_speed_mph": station["wind"],
+            "wind_gust_mph": gust,
+            "pressure_inhg": pressure,
+            "precip_last_hour_in": station["precip"],
+            "precip_rate_in_per_hr": None,
+            "withheld_fields": station["withheld"],
+            "source_url": f"https://api.wxalerts.org/stations/{urllib.parse.quote(station['id'], safe=':')}?units=us",
+            "decision_use": False,
+        }))
+        used_refs.add(ref_index)
+        used_ids.add(station["id"])
+        if len(selected) >= len(reference_stations):
+            break
+
+    selected.sort(key=lambda entry: entry[0])
+    missed = [s["name"] for i, s in enumerate(reference_stations) if i not in used_refs]
+    return [entry[1] for entry in selected], missed
 
 
 def add_unofficial_observations() -> None:
@@ -435,54 +526,44 @@ def add_unofficial_observations() -> None:
                 ),
             }
     station_defs = base.CONFIG.get("stations", {}).get("referencePersonal", [])
-    api_key = os.environ.get("WEATHERCOM_API_KEY", "").strip()
+    candidates, error = fetch_cwop_candidates(station_defs)
+    rows, unmatched = select_cwop_stations(candidates, station_defs)
 
-    rows: list[dict[str, Any]] = []
-    station_notes: list[dict[str, str]] = []
-
-    if api_key:
-        auth_failure = False
-        for station in station_defs:
-            observation, note = fetch_pws_station(station, api_key)
-            if observation:
-                rows.append(observation)
-            elif note:
-                station_notes.append({"id": str(station.get("id", "")), "note": note})
-                if "key was rejected" in note:
-                    auth_failure = True
-                    break
-
-        if auth_failure:
-            status_note = "The Weather Company PWS key is configured but was rejected or is not authorized for current PWS observations."
-        elif rows:
-            status_note = f"{len(rows)} of {len(station_defs)} configured unofficial PWS stations returned a current observation."
-        else:
-            status_note = "The PWS key is configured, but none of the configured personal stations returned a current observation."
+    if error:
+        note = error + " Original neighborhood reference points remain visible on the map."
+    elif rows:
+        note = (
+            f"{len(rows)} distinct live CWOP/APRS instruments matched to "
+            f"{len(station_defs)} original Menifee neighborhood reference locations "
+            "(within 6 miles, observations at most 90 minutes old). "
+            "Physical station identities and exact locations may differ."
+        )
     else:
-        status_note = "Live unofficial readings require a WEATHERCOM_API_KEY GitHub Actions secret. The mapped personal stations remain reference locations only."
+        note = (
+            "No reporting CWOP/APRS stations met the freshness, distance and "
+            "measurement criteria near the configured Menifee neighborhoods."
+        )
 
     data["unofficial_status"] = {
-        "provider": "The Weather Company PWS",
-        "configured": bool(api_key),
+        "provider": "WxAlerts / CWOP-APRS",
+        "configured": True,
         "returned": len(rows),
         "configured_stations": len(station_defs),
-        "note": status_note,
-        "station_notes": station_notes,
+        "unmatched_neighborhoods": unmatched,
+        "note": note,
+        "source_url": "https://wxalerts.org/",
+        "attribution": "CWOP/APRS community observations via WxAlerts (wxalerts.org)",
         "decision_use": False,
     }
     data["unofficial_stations"] = rows
 
     for item in data.get("coverage", []):
         if item.get("name") == "Personal weather stations":
-            if not api_key:
-                item["status"] = "partial"
-            elif rows:
-                item["status"] = "available" if len(rows) == len(station_defs) else "partial"
-            else:
-                item["status"] = "partial"
-            item["detail"] = status_note + " Unofficial readings are not used in the official decision calculation."
+            item["name"] = "CWOP/APRS neighborhood stations (unofficial)"
+            item["status"] = "available" if rows else "partial"
+            item["detail"] = note + " Not included in the official decision calculation."
 
-    path.write_text(json.dumps(data, indent=2), encoding="utf-8")
+        path.write_text(json.dumps(data, indent=2), encoding="utf-8")
     print(f"Unofficial PWS observations: {len(rows)} of {len(station_defs)} configured stations")
 
 
