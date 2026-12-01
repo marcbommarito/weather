@@ -506,7 +506,7 @@ def select_cwop_stations(
 
 
 def add_unofficial_observations() -> None:
-    """Append supplemental PWS observations after official decision evaluation."""
+    """Append supplemental CWOP/APRS observations after official decision evaluation."""
     path = base.OUTPUT_PATH
     if not path.exists():
         return
@@ -530,7 +530,7 @@ def add_unofficial_observations() -> None:
     rows, unmatched = select_cwop_stations(candidates, station_defs)
 
     if error:
-        note = error + " Original neighborhood reference points remain visible on the map."
+        note = error + " Neighborhood locations remain geographic references only."
     elif rows:
         note = (
             f"{len(rows)} distinct live CWOP/APRS instruments matched to "
@@ -563,8 +563,8 @@ def add_unofficial_observations() -> None:
             item["status"] = "available" if rows else "partial"
             item["detail"] = note + " Not included in the official decision calculation."
 
-        path.write_text(json.dumps(data, indent=2), encoding="utf-8")
-    print(f"Unofficial PWS observations: {len(rows)} of {len(station_defs)} configured stations")
+    path.write_text(json.dumps(data, indent=2), encoding="utf-8")
+    print(f"CWOP/APRS supplemental instruments: {len(rows)} distinct stations; {len(candidates)} candidates")
 
 
 base.fetch_heat_risk = fetch_heat_risk_verified
