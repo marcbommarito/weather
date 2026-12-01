@@ -278,14 +278,15 @@ function allConfiguredStations() {
   return [
     ...(CONFIG?.stations?.nws || []).map(s => ({...s, group: 'NWS / aviation', color: '#1f5f9b', official: true})),
     ...(CONFIG?.stations?.cimis || []).map(s => ({...s, group: 'CIMIS', color: '#2f7d32', official: true})),
-    ...((DATA?.unofficial_stations || []).length
-      ? DATA.unofficial_stations.map(s => ({
-          ...s, group: 'CWOP/APRS · WxAlerts (unofficial)', color: '#e8791a', official: false
-        }))
-      : (CONFIG?.stations?.referencePersonal || []).map(s => ({
-          ...s, group: 'Neighborhood reference only (no live CWOP)', color: '#9aa9b6',
-          official: false, referenceOnly: true
-        })))
+    ...(DATA?.unofficial_stations || []).map(s => ({
+      ...s, group: 'CWOP/APRS · WxAlerts (unofficial)', color: '#e8791a', official: false
+    })),
+    ...(CONFIG?.stations?.referencePersonal || [])
+      .filter(s => !(DATA?.unofficial_stations || []).some(o => o.matched_neighborhood === s.name))
+      .map(s => ({
+        ...s, group: 'Neighborhood reference only (no live CWOP match)',
+        color: '#9aa9b6', official: false, referenceOnly: true
+      }))
   ].filter(s => Number.isFinite(Number(s.lat)) && Number.isFinite(Number(s.lon)));
 }
 
@@ -349,7 +350,7 @@ function renderStaticStationMap(message = 'Interactive street-map tiles could no
       <span><b style="color:#7b1f7a">●</b> District office</span>
       <span><b style="color:#1f5f9b">●</b> NWS / aviation</span>
       <span><b style="color:#2f7d32">●</b> CIMIS</span>
-      <span><b style="color:#e8791a">●</b> Live CWOP/APRS (unofficial)</span><span><b style="color:#9aa9b6">●</b> Neighborhood reference (if unavailable)</span>
+      <span><b style="color:#e8791a">●</b> Live CWOP/APRS (unofficial)</span><span><b style="color:#9aa9b6">●</b> Unmatched neighborhood reference</span>
     </div>`;
 }
 
@@ -465,7 +466,7 @@ async function initMap() {
     legend.onAdd = () => {
       const div = L.DomUtil.create('div');
       div.style.cssText = 'background:white;padding:8px 10px;border:1px solid #9aa9b6;border-radius:5px;box-shadow:0 1px 4px rgba(0,0,0,.25);font-size:12px;line-height:1.45';
-      div.innerHTML = '<b>Stations</b><br><span style="color:#7b1f7a">●</span> District office<br><span style="color:#1f5f9b">●</span> NWS / aviation<br><span style="color:#2f7d32">●</span> CIMIS<br><span style="color:#e8791a">●</span> Live CWOP/APRS (unofficial)<br><span style="color:#9aa9b6">●</span> Reference only (if missing)';
+      div.innerHTML = '<b>Stations</b><br><span style="color:#7b1f7a">●</span> District office<br><span style="color:#1f5f9b">●</span> NWS / aviation<br><span style="color:#2f7d32">●</span> CIMIS<br><span style="color:#e8791a">●</span> Live CWOP/APRS (unofficial)<br><span style="color:#9aa9b6">●</span> Unmatched neighborhood reference';
       return div;
     };
     legend.addTo(stationMap);
