@@ -41,8 +41,20 @@ const WeatherFreshness = (() => {
     if (!rows.length || rows.some(s => !station(s, config.thresholds, now).current)) {
       issues.push('Some official station observations are stale or unavailable.');
     }
-    if (rows.some(s => [s.temperature_f, s.relative_humidity_pct, s.wind_speed_mph].some(n => !Number.isFinite(n)))) {
-      issues.push('Some official station readings are incomplete.');
+    // A returned observation may legitimately omit individual weather fields.
+    // Report the affected stations and fields instead of implying that an
+    // entire station failed to report. Staleness is handled separately above.
+    const incomplete = rows.filter(s => station(s, config.thresholds, now).current)
+      .map(s => {
+        const missing = [
+          ['temperature_f', 'temperature'],
+          ['relative_humidity_pct', 'humidity'],
+          ['wind_speed_mph', 'wind speed']
+        ].filter(([field]) => !Number.isFinite(s[field])).map(([, label]) => label);
+        return missing.length ? `${s.name || s.id || 'Unknown station'}: ${missing.join(', ')}` : null;
+      }).filter(Boolean);
+    if (incomplete.length) {
+      issues.push(`Missing measurements in reporting official stations — ${incomplete.join('; ')}. Other reported values remain available.`);
     }
     if (data.evaluation?.data_status !== 'Operational') issues.push('The snapshot reports incomplete official coverage.');
 
