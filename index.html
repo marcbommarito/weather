@@ -89,7 +89,7 @@
         <div class="panel">
           <h3>Source availability</h3>
           <div id="coverageList" class="coverage-list"></div>
-          <p class="fine-print">Personal weather stations are mapped for geographic reference only. They are not included in the official decision calculation unless a licensed, quality-controlled data feed is added.</p>
+          <p class="fine-print">CWOP/APRS neighborhood observations come from volunteer instruments via WxAlerts. Actual reporting stations are mapped when available; unmatched neighborhood points are references only. Unofficial observations never affect district decision levels.</p>
         </div>
       </div>
       <div class="table-wrap panel">
@@ -127,11 +127,11 @@
       <div class="section-heading">
         <div>
           <p class="eyebrow">Supplemental local observations</p>
-          <h2 id="unofficialHeading">Latest unofficial station observations</h2>
+          <h2 id="unofficialHeading">Latest CWOP/APRS neighborhood observations</h2>
         </div>
       </div>
       <div id="unofficialStationContent" aria-live="polite">
-        <div class="no-data">Loading unofficial station observations…</div>
+        <div class="no-data">Loading nearby CWOP/APRS observations…</div>
       </div>
     </section>
 
@@ -163,7 +163,7 @@
 
   <footer class="site-footer">
     <p id="footerDisclaimer"></p>
-    <p>Sources: <a href="https://www.weather.gov/" target="_blank" rel="noreferrer">National Weather Service</a>, <a href="https://www.airnow.gov/" target="_blank" rel="noreferrer">EPA AirNow</a>, <a href="https://cimis.water.ca.gov/" target="_blank" rel="noreferrer">California DWR CIMIS</a>, and district-configured thresholds.</p>
+    <p>Sources: <a href="https://www.weather.gov/" target="_blank" rel="noreferrer">National Weather Service</a>, <a href="https://www.airnow.gov/" target="_blank" rel="noreferrer">EPA AirNow</a>, <a href="https://cimis.water.ca.gov/" target="_blank" rel="noreferrer">California DWR CIMIS</a>, <a href="https://wxalerts.org/" target="_blank" rel="noopener noreferrer">WxAlerts</a> for unofficial CWOP/APRS neighborhood readings, and district-configured thresholds.</p>
   </footer>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" defer></script>
