@@ -32,7 +32,6 @@ jobs:
     env:
       AIRNOW_API_KEY: ${{ secrets.AIRNOW_API_KEY }}
       CIMIS_APP_KEY: ${{ secrets.CIMIS_APP_KEY }}
-      WEATHERCOM_API_KEY: ${{ secrets.WEATHERCOM_API_KEY }}
 
     steps:
       - name: Check out repository
@@ -76,11 +75,7 @@ jobs:
             echo "::warning::CIMIS_APP_KEY is not available."
           fi
 
-          if [ -n "$WEATHERCOM_API_KEY" ]; then
-            echo "WEATHERCOM_API_KEY is available for unofficial PWS observations."
-          else
-            echo "::notice::WEATHERCOM_API_KEY is not configured; unofficial PWS readings will be shown as unavailable."
-          fi
+          echo "Neighborhood observations use the free WxAlerts CWOP/APRS service (no key)."
 
       - name: Fetch current weather data
         if: steps.plan.outputs.publish == 'true'
