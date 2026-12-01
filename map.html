@@ -108,15 +108,18 @@
         const locations = [
           ...(config.stations?.nws || []).map((station) => ({ ...station, color: '#1f5f9b', group: 'NWS / aviation', official: true })),
           ...(config.stations?.cimis || []).map((station) => ({ ...station, color: '#2f7d32', group: 'California DWR CIMIS', official: true })),
-          ...((data.unofficial_stations || []).length
-            ? data.unofficial_stations.map((station) => ({
-                ...station, color: '#e8791a', group: 'CWOP/APRS (unofficial) · WxAlerts',
-                official: false, referenceOnly: false
-              }))
-            : (config.stations?.referencePersonal || []).map((station) => ({
-                ...station, color: '#9aa9b6', group: 'Neighborhood reference only',
-                official: false, referenceOnly: true
-              })))
+          ...(data.unofficial_stations || []).map((station) => ({
+            ...station, color: '#e8791a', group: 'CWOP/APRS (unofficial) · WxAlerts',
+            official: false, referenceOnly: false
+          })),
+          ...(config.stations?.referencePersonal || [])
+            .filter((station) => !(data.unofficial_stations || []).some(
+              (obs) => obs.matched_neighborhood === station.name
+            ))
+            .map((station) => ({
+              ...station, color: '#9aa9b6', group: 'Unmatched neighborhood reference',
+              official: false, referenceOnly: true
+            }))
         ].filter((station) => Number.isFinite(Number(station.lat)) && Number.isFinite(Number(station.lon)));
 
         const bounds = L.latLngBounds();
