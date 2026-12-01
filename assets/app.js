@@ -278,7 +278,14 @@ function allConfiguredStations() {
   return [
     ...(CONFIG?.stations?.nws || []).map(s => ({...s, group: 'NWS / aviation', color: '#1f5f9b', official: true})),
     ...(CONFIG?.stations?.cimis || []).map(s => ({...s, group: 'CIMIS', color: '#2f7d32', official: true})),
-    ...(CONFIG?.stations?.referencePersonal || []).map(s => ({...s, group: 'Personal reference', color: '#e8791a', official: false}))
+    ...((DATA?.unofficial_stations || []).length
+      ? DATA.unofficial_stations.map(s => ({
+          ...s, group: 'CWOP/APRS · WxAlerts (unofficial)', color: '#e8791a', official: false
+        }))
+      : (CONFIG?.stations?.referencePersonal || []).map(s => ({
+          ...s, group: 'Neighborhood reference only (no live CWOP)', color: '#9aa9b6',
+          official: false, referenceOnly: true
+        })))
   ].filter(s => Number.isFinite(Number(s.lat)) && Number.isFinite(Number(s.lon)));
 }
 
@@ -342,17 +349,21 @@ function renderStaticStationMap(message = 'Interactive street-map tiles could no
       <span><b style="color:#7b1f7a">●</b> District office</span>
       <span><b style="color:#1f5f9b">●</b> NWS / aviation</span>
       <span><b style="color:#2f7d32">●</b> CIMIS</span>
-      <span><b style="color:#e8791a">●</b> Personal reference</span>
+      <span><b style="color:#e8791a">●</b> Live CWOP/APRS (unofficial)</span><span><b style="color:#9aa9b6">●</b> Neighborhood reference (if unavailable)</span>
     </div>`;
 }
 
 function stationPopup(s) {
-  const obs = (DATA.stations || []).find(o => String(o.id) === String(s.id));
+  const obs = [...(DATA.stations || []), ...(DATA.unofficial_stations || [])]
+    .find(o => String(o.id) === String(s.id));
   const freshness = WeatherFreshness.station(obs, CONFIG.thresholds).label;
   const status = obs && freshness !== 'Unavailable'
     ? `${obs.temperature_f != null ? `${Math.round(obs.temperature_f)}°F` : 'Temperature unavailable'} · ${obs.wind_gust_mph != null ? `Gust ${Math.round(obs.wind_gust_mph)} mph` : 'Gust unavailable'}<br>${escapeHtml(formatDateTime(obs.observed_at))}<br>${freshness} observation`
-    : (s.official ? 'Configured official source · No current observation' : 'Reference location only; not used in calculation');
-  return `<strong>${escapeHtml(s.name)} (${escapeHtml(s.id)})</strong><br>${escapeHtml(s.group)}<br>${status}`;
+    : (s.official ? 'Configured official source · No current observation' : 'No live CWOP report near this reference. Not used in official calculation');
+  const supplemental = !s.official && !s.referenceOnly
+    ? '<br>Unofficial community instrument · Data: WxAlerts (wxalerts.org)<br>Not used in official decision'
+    : '';
+  return `<strong>${escapeHtml(s.name)} (${escapeHtml(s.id)})</strong><br>${escapeHtml(s.group)}<br>${status}${supplemental}`;
 }
 
 async function initMap() {
@@ -454,7 +465,7 @@ async function initMap() {
     legend.onAdd = () => {
       const div = L.DomUtil.create('div');
       div.style.cssText = 'background:white;padding:8px 10px;border:1px solid #9aa9b6;border-radius:5px;box-shadow:0 1px 4px rgba(0,0,0,.25);font-size:12px;line-height:1.45';
-      div.innerHTML = '<b>Stations</b><br><span style="color:#7b1f7a">●</span> District office<br><span style="color:#1f5f9b">●</span> NWS / aviation<br><span style="color:#2f7d32">●</span> CIMIS<br><span style="color:#e8791a">●</span> Personal reference';
+      div.innerHTML = '<b>Stations</b><br><span style="color:#7b1f7a">●</span> District office<br><span style="color:#1f5f9b">●</span> NWS / aviation<br><span style="color:#2f7d32">●</span> CIMIS<br><span style="color:#e8791a">●</span> Live CWOP/APRS (unofficial)<br><span style="color:#9aa9b6">●</span> Reference only (if missing)';
       return div;
     };
     legend.addTo(stationMap);
