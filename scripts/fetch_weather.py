@@ -164,8 +164,19 @@ def meters_to_miles(value: float | None) -> float | None:
     return value / 1609.344 if value is not None else None
 
 
-def meters_to_inches(value: float | None) -> float | None:
-    return value * 39.3700787 if value is not None else None
+def nws_precipitation_inches(measurement: Any) -> float | None:
+    """Convert an NWS precipitation amount using its reported unit."""
+    if not isinstance(measurement, dict):
+        return None
+    value = qvalue(measurement)
+    if value is None or not math.isfinite(value) or value < 0:
+        return None
+    unit = measurement.get("unitCode")
+    if unit == "wmoUnit:mm":
+        return value / 25.4
+    if unit == "wmoUnit:m":
+        return value / 0.0254
+    return None
 
 
 def pa_to_inhg(value: float | None) -> float | None:
@@ -222,7 +233,7 @@ def fetch_nws_station(station: dict[str, Any]) -> dict[str, Any] | None:
         "wind_gust_mph": kmh_to_mph(qvalue(p.get("windGust"))),
         "visibility_miles": meters_to_miles(qvalue(p.get("visibility"))),
         "pressure_inhg": pa_to_inhg(qvalue(p.get("barometricPressure"))),
-        "precip_last_hour_in": meters_to_inches(qvalue(p.get("precipitationLastHour"))),
+        "precip_last_hour_in": nws_precipitation_inches(p.get("precipitationLastHour")),
         "raw_message": p.get("rawMessage"),
         "source_url": f"https://api.weather.gov/stations/{station_id}/observations/latest",
     }
