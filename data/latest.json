@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "sample": false,
-  "generated_at": "2026-12-07T02:34:58.115073Z",
+  "generated_at": "2026-12-07T03:05:39.744300Z",
   "district": {
     "name": "Menifee Union School District",
     "shortName": "MUSD",
@@ -26,7 +26,6 @@
     "action": "Continue normal operations while monitoring routine conditions.",
     "data_status": "Operational",
     "reasons": [
-      "AirNow AQI is 33 (Good).",
       "Highest current heat index/temperature is 55\u00b0F at French Valley Airport.",
       "Highest current wind gust/speed is 6 mph at French Valley Airport.",
       "Highest precipitation probability in the next six hours is 0%."
@@ -42,63 +41,10 @@
       "note": "NOAA no longer offers today's HeatRisk grid. The next available forecast is for 2026-12-07."
     },
     "aqi": {
-      "value": 33,
-      "category": "Good",
-      "parameter": "OZONE",
-      "reporting_area": "Perris Vly",
-      "site_name": "Lake Elsinore - W. Flint Street",
-      "observed_at": "2026-12-06 18:00 PST",
-      "level": 0,
-      "note": "Current AirNow observation \u00b7 OZONE \u00b7 Perris Vly",
-      "configured": true,
-      "source_type": "observation",
-      "all_observations": [
-        {
-          "dateObserved": "2026-12-06",
-          "hourObserved": "18:00",
-          "localTimeZone": "PST",
-          "reportingAreaName": "Perris Vly",
-          "siteID": "060659001",
-          "siteName": "Lake Elsinore - W. Flint Street",
-          "parameterName": "PM2.5",
-          "nowcastAQI": 16,
-          "aqiCategoryName": "Good",
-          "reportingAgency": "South Coast AQMD",
-          "lookupBehavior": "Closest Reading By Pollutant",
-          "consideredMonitors": "All",
-          "lookupBoundary": "50 Miles"
-        },
-        {
-          "dateObserved": "2026-12-06",
-          "hourObserved": "18:00",
-          "localTimeZone": "PST",
-          "reportingAreaName": "Perris Vly",
-          "siteID": "060659001",
-          "siteName": "Lake Elsinore - W. Flint Street",
-          "parameterName": "OZONE",
-          "nowcastAQI": 33,
-          "aqiCategoryName": "Good",
-          "reportingAgency": "South Coast AQMD",
-          "lookupBehavior": "Closest Reading By Pollutant",
-          "consideredMonitors": "All",
-          "lookupBoundary": "50 Miles"
-        },
-        {
-          "dateObserved": "2026-12-06",
-          "hourObserved": "18:00",
-          "localTimeZone": "PST",
-          "reportingAreaName": "Perris Vly",
-          "siteID": "060659001",
-          "siteName": "Lake Elsinore - W. Flint Street",
-          "parameterName": "PM10",
-          "nowcastAQI": 4,
-          "aqiCategoryName": "Good",
-          "reportingAgency": "South Coast AQMD",
-          "lookupBehavior": "Closest Reading By Pollutant",
-          "consideredMonitors": "All",
-          "lookupBoundary": "50 Miles"
-        }
-      ]
+      "value": null,
+      "level": null,
+      "note": "AirNow key is configured, but the replacement October 2026 services returned neither a current observation nor today's reporting-area forecast for Menifee.",
+      "configured": true
     },
     "max_heat_index_f": 55.4,
     "max_heat_index_station": "French Valley Airport",
@@ -127,7 +73,7 @@
       "lat": 33.676,
       "lon": -117.047,
       "observed_at": "2026-12-07T02:00:00Z",
-      "age_minutes": 34.94312491666667,
+      "age_minutes": 64.95503365,
       "stale": false,
       "condition": "Hourly CIMIS station observation",
       "temperature_f": 48.6,
@@ -151,7 +97,7 @@
       "lat": 33.7595,
       "lon": -117.181,
       "observed_at": "2026-12-07T02:00:00Z",
-      "age_minutes": 34.94264448333333,
+      "age_minutes": 64.95465206666667,
       "stale": false,
       "condition": "Hourly CIMIS station observation",
       "temperature_f": 50.6,
@@ -175,7 +121,7 @@
       "lat": 33.525,
       "lon": -117.035,
       "observed_at": "2026-12-07T02:00:00Z",
-      "age_minutes": 34.943371983333336,
+      "age_minutes": 64.95523111666667,
       "stale": false,
       "condition": "Hourly CIMIS station observation",
       "temperature_f": 54.5,
@@ -199,9 +145,9 @@
       "lat": 33.5742,
       "lon": -117.1285,
       "observed_at": "2026-12-07T02:15:00+00:00",
-      "age_minutes": 19.919549,
+      "age_minutes": 49.93152373333333,
       "stale": false,
-      "condition": "Clear",
+      "condition": "",
       "temperature_f": 55.4,
       "dewpoint_f": 32.0,
       "relative_humidity_pct": 40.86567545189279,
@@ -229,7 +175,7 @@
       "lat": 33.734,
       "lon": -117.0223,
       "observed_at": "2026-12-07T01:35:00+00:00",
-      "age_minutes": 59.922150083333335,
+      "age_minutes": 89.93348145,
       "stale": false,
       "condition": "",
       "temperature_f": 49.64,
@@ -253,7 +199,7 @@
       "lat": 33.8819,
       "lon": -117.259,
       "observed_at": "2026-12-07T01:55:00+00:00",
-      "age_minutes": 39.9241989,
+      "age_minutes": 69.9367604,
       "stale": false,
       "condition": "",
       "temperature_f": 54.5,
@@ -277,7 +223,7 @@
       "lat": 33.7,
       "lon": -117.086,
       "observed_at": "2026-12-07T00:00:00Z",
-      "age_minutes": 154.94290326666666,
+      "age_minutes": 184.9548498,
       "stale": true,
       "condition": "Hourly CIMIS station observation",
       "temperature_f": 61.3,
@@ -306,17 +252,6 @@
       "hourly_url": "https://api.weather.gov/gridpoints/SGX/63,56/forecast/hourly"
     },
     "hourly": [
-      {
-        "start_time": "2026-12-06T18:00:00-08:00",
-        "end_time": "2026-12-06T19:00:00-08:00",
-        "temperature_f": 54,
-        "precip_probability_pct": 0.0,
-        "relative_humidity_pct": 48.0,
-        "wind_speed": "5 mph",
-        "wind_direction": "E",
-        "short_forecast": "Clear",
-        "detailed_forecast": ""
-      },
       {
         "start_time": "2026-12-06T19:00:00-08:00",
         "end_time": "2026-12-06T20:00:00-08:00",
@@ -569,6 +504,17 @@
         "wind_direction": "NE",
         "short_forecast": "Sunny",
         "detailed_forecast": ""
+      },
+      {
+        "start_time": "2026-12-07T18:00:00-08:00",
+        "end_time": "2026-12-07T19:00:00-08:00",
+        "temperature_f": 55,
+        "precip_probability_pct": 0.0,
+        "relative_humidity_pct": 37.0,
+        "wind_speed": "10 mph",
+        "wind_direction": "N",
+        "short_forecast": "Clear",
+        "detailed_forecast": ""
       }
     ]
   },
@@ -590,8 +536,8 @@
     },
     {
       "name": "EPA AirNow AQI",
-      "status": "available",
-      "detail": "Current regional AQI loaded."
+      "status": "partial",
+      "detail": "AirNow key is configured, but the replacement October 2026 services returned neither a current observation nor today's reporting-area forecast for Menifee."
     },
     {
       "name": "California DWR CIMIS",
@@ -609,7 +555,12 @@
       "detail": "4 distinct live CWOP/APRS instruments matched to 9 original Menifee neighborhood reference locations (within 6 miles, observations at most 90 minutes old). Physical station identities and exact locations may differ. Not included in the official decision calculation."
     }
   ],
-  "errors": [],
+  "errors": [
+    "EPA AirNow: HTTP 504 \u2014 <html> <head><title>504 Gateway Time-out</title></head> <body> <center><h1>504 Gateway Time-out</h1></center> </body> </html>",
+    "EPA AirNow: HTTP 504 \u2014 <html> <head><title>504 Gateway Time-out</title></head> <body> <center><h1>504 Gateway Time-out</h1></center> </body> </html>",
+    "EPA AirNow: HTTP 504 \u2014 <html> <head><title>504 Gateway Time-out</title></head> <body> <center><h1>504 Gateway Time-out</h1></center> </body> </html>",
+    "EPA AirNow: HTTP 504 \u2014 <html> <head><title>504 Gateway Time-out</title></head> <body> <center><h1>504 Gateway Time-out</h1></center> </body> </html>"
+  ],
   "unofficial_status": {
     "provider": "WxAlerts / CWOP-APRS",
     "configured": true,
@@ -638,7 +589,7 @@
       "lat": 33.74817,
       "lon": -117.15217,
       "observed_at": "2026-12-07T02:30:00Z",
-      "age_minutes": 4.972666033333334,
+      "age_minutes": 35.667264233333334,
       "stale": false,
       "temperature_f": 52.0,
       "heat_index_f": null,
@@ -665,7 +616,7 @@
       "lat": 33.6775,
       "lon": -117.215,
       "observed_at": "2026-12-07T02:28:00Z",
-      "age_minutes": 6.972666266666667,
+      "age_minutes": 37.6672644,
       "stale": false,
       "temperature_f": 51.0,
       "heat_index_f": null,
@@ -692,7 +643,7 @@
       "lat": 33.61545,
       "lon": -117.09143,
       "observed_at": "2026-12-07T02:00:00Z",
-      "age_minutes": 34.97266641666667,
+      "age_minutes": 65.6672645,
       "stale": false,
       "temperature_f": 55.0,
       "heat_index_f": null,
@@ -718,18 +669,18 @@
       "distance_miles": 0.84,
       "lat": 33.73233333333334,
       "lon": -117.17433333333334,
-      "observed_at": "2026-12-07T02:30:00Z",
-      "age_minutes": 4.9726656,
+      "observed_at": "2026-12-07T03:05:00Z",
+      "age_minutes": 0.66726375,
       "stale": false,
-      "temperature_f": 49.0,
+      "temperature_f": 47.0,
       "heat_index_f": null,
       "wind_chill_f": null,
-      "dewpoint_f": 37.7,
-      "relative_humidity_pct": 65.0,
-      "wind_direction_deg": 239.0,
+      "dewpoint_f": 37.0,
+      "relative_humidity_pct": 68.0,
+      "wind_direction_deg": 340.0,
       "wind_speed_mph": 0.0,
-      "wind_gust_mph": 1.0,
-      "pressure_inhg": 28.56,
+      "wind_gust_mph": 0.0,
+      "pressure_inhg": 28.58,
       "precip_last_hour_in": 0.0,
       "precip_rate_in_per_hr": null,
       "withheld_fields": [],
