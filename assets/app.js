@@ -40,7 +40,7 @@ function setHero() {
   const evaluation = DATA.evaluation || {};
   const snapshotLevel = Number.isInteger(evaluation.level) ? evaluation.level : null;
   // A known hazard on a current snapshot remains visible even with another feed missing.
-  const level = QUALITY.historical || (QUALITY.issues.length && snapshotLevel === 0) ? null : snapshotLevel;
+  const level = QUALITY.historical || (QUALITY.hasIssues && snapshotLevel === 0) ? null : snapshotLevel;
   const hero = $('decisionHero');
   hero.className = `decision-hero ${level === null ? 'level-unknown' : `level-${level}`}`;
   $('levelNumber').textContent = level === null ? '?' : level;
@@ -48,7 +48,7 @@ function setHero() {
     ? `${QUALITY.status === 'Operational' ? 'Data unavailable' : QUALITY.status} · Verify official sources`
     : (evaluation.label || 'Verify official sources');
   $('levelAction').textContent = level === null ? verificationAction
-    : [evaluation.action, QUALITY.issues.length ? verificationAction : ''].filter(Boolean).join(' ');
+    : [evaluation.action, QUALITY.hasIssues ? verificationAction : ''].filter(Boolean).join(' ');
   $('generatedAt').textContent = formatDateTime(DATA.generated_at);
   $('dataStatus').textContent = QUALITY.status;
   $('nextUpdate').textContent = QUALITY.next == null ? 'Unavailable'
@@ -96,7 +96,7 @@ function renderMetrics() {
 function renderActionsAndReasons() {
   const ev = DATA.evaluation || {};
   const rules = ev.recommended_actions || [];
-  const actions = QUALITY.issues.length ? [verificationAction, ...(!QUALITY.historical && ev.level > 0 ? rules : [])]
+  const actions = QUALITY.hasIssues ? [verificationAction, ...(!QUALITY.historical && ev.level > 0 ? rules : [])]
     : (rules.length ? rules : [verificationAction]);
   const reasons = ev.reasons?.length
     ? ev.reasons.map(reason => QUALITY.historical ? `At last update: ${reason.replace(/\bcurrent\s+/gi, '')}` : reason)

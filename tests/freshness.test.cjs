@@ -117,4 +117,20 @@ test('dashboard ages without reload, retries failures, preserves real warnings, 
   assert.equal(node('levelLabel').textContent, 'Normal outdoor operations');
   assert.equal(node('errorBanner').textContent, '');
   assert.doesNotMatch(node('alertsList').innerHTML, /Flash Flood Warning/);
+
+  now += 60000;
+  data = report(now);
+  data.stations.push({...station('KRIV', 'NWS / aviation', at(0, now)),
+    name: 'March Air Reserve Base', temperature_f: null, relative_humidity_pct: null});
+  await node('refreshButton').action();
+  assert.equal(node('errorBanner').textContent, '');
+  assert.equal(node('dataStatus').textContent, 'Partial data');
+  assert.match(node('stationRows').innerHTML, /March Air Reserve Base.*0 mph/s);
+
+  now += 60000;
+  data.generated_at = at(0, now);
+  data.stations[0].temperature_f = null;
+  await node('refreshButton').action();
+  assert.match(node('errorBanner').textContent, /KF70: temperature/);
+  assert.doesNotMatch(node('errorBanner').textContent, /March Air Reserve Base/);
 });

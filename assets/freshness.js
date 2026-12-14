@@ -54,17 +54,20 @@ const WeatherFreshness = (() => {
           ['relative_humidity_pct', 'humidity'],
           ['wind_speed_mph', 'wind speed']
         ].filter(([field]) => !Number.isFinite(s[field])).map(([, label]) => label);
-        return missing.length ? `${s.name || s.id || 'Unknown station'}: ${missing.join(', ')}` : null;
+        return missing.length ? {id: s.id, label: `${s.name || s.id || 'Unknown station'}: ${missing.join(', ')}`} : null;
       }).filter(Boolean);
-    if (incomplete.length) {
-      issues.push(`Missing measurements in reporting official stations — ${incomplete.join('; ')}. Other reported values remain available.`);
+    // Keep March Air Reserve Base in the coverage assessment, but omit it from the banner.
+    const reportedMissing = incomplete.filter(s => s.id !== 'KRIV').map(s => s.label);
+    if (reportedMissing.length) {
+      issues.push(`Missing measurements in reporting official stations — ${reportedMissing.join('; ')}. Other reported values remain available.`);
     }
     if (data.evaluation?.data_status !== 'Operational') issues.push('The snapshot reports incomplete official coverage.');
 
     const historical = invalid || delayed || refreshFailed || !!data.sample;
-    return {next, delayed, historical, issues,
+    const hasIssues = issues.length > 0 || incomplete.length > 0;
+    return {next, delayed, historical, issues, hasIssues,
       status: invalid ? 'Data unavailable' : delayed ? 'Data delayed'
-        : issues.length ? 'Partial data' : 'Operational'};
+        : hasIssues ? 'Partial data' : 'Operational'};
   }
 
   return {station, assess, timestamp};
