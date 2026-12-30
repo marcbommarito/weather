@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "sample": false,
-  "generated_at": "2026-12-30T07:35:06.477988Z",
+  "generated_at": "2026-12-30T08:05:16.588810Z",
   "district": {
     "name": "Menifee Union School District",
     "shortName": "MUSD",
@@ -37,9 +37,11 @@
   },
   "summary": {
     "heat_risk": {
-      "level": null,
-      "display": "Unavailable for today",
-      "note": "NOAA no longer offers today's HeatRisk grid. The next available forecast is for 2026-12-30."
+      "level": 0,
+      "display": "0 \u2014 Green / Little to none",
+      "note": "NWS experimental current-day HeatRisk \u00b7 verified raster pixel",
+      "valid_time": "2026-12-30T12:00:00+00:00",
+      "source_value": "0"
     },
     "aqi": {
       "value": 31,
@@ -109,14 +111,7 @@
     "max_precip_probability_pct": 46.0,
     "precip_level": 1,
     "thunderstorm_possible": false,
-    "alert_level": 3,
-    "heat_risk_next": {
-      "level": 0,
-      "display": "0 \u2014 Green / Little to none",
-      "valid_date": "2026-12-30",
-      "valid_time": "2026-12-30T12:00:00+00:00",
-      "decision_use": false
-    }
+    "alert_level": 3
   },
   "alerts": [
     {
@@ -146,7 +141,7 @@
       "lat": 33.676,
       "lon": -117.047,
       "observed_at": "2026-12-30T07:00:00Z",
-      "age_minutes": 35.0484636,
+      "age_minutes": 65.25541286666666,
       "stale": false,
       "condition": "Hourly CIMIS station observation",
       "temperature_f": 48.8,
@@ -170,7 +165,7 @@
       "lat": 33.7595,
       "lon": -117.181,
       "observed_at": "2026-12-30T07:00:00Z",
-      "age_minutes": 35.04826038333333,
+      "age_minutes": 65.2548149,
       "stale": false,
       "condition": "Hourly CIMIS station observation",
       "temperature_f": 51.2,
@@ -194,7 +189,7 @@
       "lat": 33.525,
       "lon": -117.035,
       "observed_at": "2026-12-30T07:00:00Z",
-      "age_minutes": 35.04858251666667,
+      "age_minutes": 65.2557262,
       "stale": false,
       "condition": "Hourly CIMIS station observation",
       "temperature_f": 49.1,
@@ -218,7 +213,7 @@
       "lat": 33.7,
       "lon": -117.086,
       "observed_at": "2026-12-30T07:00:00Z",
-      "age_minutes": 35.04836035,
+      "age_minutes": 65.2551119,
       "stale": false,
       "condition": "Hourly CIMIS station observation",
       "temperature_f": 49.7,
@@ -242,7 +237,7 @@
       "lat": 33.5742,
       "lon": -117.1285,
       "observed_at": "2026-12-30T06:55:00+00:00",
-      "age_minutes": 40.02765303333333,
+      "age_minutes": 70.22917098333333,
       "stale": false,
       "condition": "Mostly Clear",
       "temperature_f": 48.74,
@@ -266,7 +261,7 @@
       "lat": 33.8819,
       "lon": -117.259,
       "observed_at": "2026-12-30T06:55:00+00:00",
-      "age_minutes": 40.033198549999994,
+      "age_minutes": 70.23399294999999,
       "stale": false,
       "condition": "Mostly Cloudy",
       "temperature_f": 49.82,
@@ -290,7 +285,7 @@
       "lat": 33.734,
       "lon": -117.0223,
       "observed_at": "2026-12-30T05:35:00+00:00",
-      "age_minutes": 120.02828575,
+      "age_minutes": 150.23238433333333,
       "stale": true,
       "condition": "Fog/Mist",
       "temperature_f": 48.2,
@@ -319,17 +314,6 @@
       "hourly_url": "https://api.weather.gov/gridpoints/SGX/63,56/forecast/hourly"
     },
     "hourly": [
-      {
-        "start_time": "2026-12-29T23:00:00-08:00",
-        "end_time": "2026-12-30T00:00:00-08:00",
-        "temperature_f": 49,
-        "precip_probability_pct": 29.0,
-        "relative_humidity_pct": 100.0,
-        "wind_speed": "5 mph",
-        "wind_direction": "SE",
-        "short_forecast": "Chance Rain Showers",
-        "detailed_forecast": ""
-      },
       {
         "start_time": "2026-12-30T00:00:00-08:00",
         "end_time": "2026-12-30T01:00:00-08:00",
@@ -582,6 +566,17 @@
         "wind_direction": "S",
         "short_forecast": "Rain Showers",
         "detailed_forecast": ""
+      },
+      {
+        "start_time": "2026-12-30T23:00:00-08:00",
+        "end_time": "2026-12-31T00:00:00-08:00",
+        "temperature_f": 54,
+        "precip_probability_pct": 98.0,
+        "relative_humidity_pct": 100.0,
+        "wind_speed": "10 mph",
+        "wind_direction": "S",
+        "short_forecast": "Rain Showers",
+        "detailed_forecast": ""
       }
     ]
   },
@@ -598,8 +593,8 @@
     },
     {
       "name": "NWS HeatRisk",
-      "status": "partial",
-      "detail": "Automated lookup unavailable; use the linked NWS HeatRisk viewer for manual confirmation."
+      "status": "available",
+      "detail": "Automated current-day value loaded."
     },
     {
       "name": "EPA AirNow AQI",
@@ -651,7 +646,7 @@
       "lat": 33.74817,
       "lon": -117.15217,
       "observed_at": "2026-12-30T07:00:00Z",
-      "age_minutes": 35.11242435,
+      "age_minutes": 65.27863881666666,
       "stale": false,
       "temperature_f": 50.0,
       "heat_index_f": null,
@@ -678,7 +673,7 @@
       "lat": 33.6775,
       "lon": -117.215,
       "observed_at": "2026-12-30T07:32:00Z",
-      "age_minutes": 3.1124237,
+      "age_minutes": 33.27863873333333,
       "stale": false,
       "temperature_f": 49.0,
       "heat_index_f": null,
@@ -704,18 +699,18 @@
       "distance_miles": 5.59,
       "lat": 33.61545,
       "lon": -117.09143,
-      "observed_at": "2026-12-30T07:15:00Z",
-      "age_minutes": 20.11242425,
+      "observed_at": "2026-12-30T08:00:00Z",
+      "age_minutes": 5.278638616666667,
       "stale": false,
-      "temperature_f": 50.0,
+      "temperature_f": 49.0,
       "heat_index_f": null,
       "wind_chill_f": null,
-      "dewpoint_f": 47.8,
+      "dewpoint_f": 46.8,
       "relative_humidity_pct": 92.0,
       "wind_direction_deg": 149.0,
       "wind_speed_mph": 0.0,
-      "wind_gust_mph": 3.0,
-      "pressure_inhg": 29.97,
+      "wind_gust_mph": 0.0,
+      "pressure_inhg": 29.96,
       "precip_last_hour_in": 0.0,
       "precip_rate_in_per_hr": null,
       "withheld_fields": [],
@@ -731,17 +726,17 @@
       "distance_miles": 0.84,
       "lat": 33.73233333333334,
       "lon": -117.17433333333334,
-      "observed_at": "2026-12-30T07:30:00Z",
-      "age_minutes": 5.112424116666667,
+      "observed_at": "2026-12-30T08:05:00Z",
+      "age_minutes": 0.27863813333333337,
       "stale": false,
       "temperature_f": 50.0,
       "heat_index_f": null,
       "wind_chill_f": null,
       "dewpoint_f": 48.6,
       "relative_humidity_pct": 95.0,
-      "wind_direction_deg": 94.0,
-      "wind_speed_mph": 1.0,
-      "wind_gust_mph": 2.0,
+      "wind_direction_deg": 113.0,
+      "wind_speed_mph": 0.0,
+      "wind_gust_mph": 0.0,
       "pressure_inhg": 28.51,
       "precip_last_hour_in": 0.0,
       "precip_rate_in_per_hr": null,
